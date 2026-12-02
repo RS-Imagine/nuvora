@@ -19,6 +19,21 @@ cargo xtask deploy --dry-run
 
 [Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/) · [Worker Secret](https://developers.cloudflare.com/workers/configuration/secrets/) · [私有 R2 bindings](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
 
+## GitHub 自动部署
+
+在现有 `nuvora` Worker 的 **Settings → Build → Connect** 中选择 Nuvora 的 GitHub 仓库。首次连接时按 GitHub 提示授权 Cloudflare Workers & Pages，并为当前 Worker 创建构建令牌。生产分支选 `main`，根目录用 `/`。
+
+| 设置 | 值 |
+| --- | --- |
+| Build command | `bash scripts/cloudflare-build.sh` |
+| Deploy command | `./node_modules/.bin/wrangler deploy --keep-vars` |
+| `NODE_VERSION` | `24.19.0` |
+| `SKIP_DEPENDENCY_INSTALL` | `1` |
+
+构建脚本根据仓库配置安装工具链、校验预编译工具，并调用 `cargo xtask build`。将 `SETUP_TOKEN` 配置在 Worker 的运行时 Secrets 中。首次构建成功后检查首页、`/studio/` 和 `/api/status`。
+
+[连接现有 Worker](https://developers.cloudflare.com/workers/ci-cd/builds/#connect-an-existing-worker) · [Workers Builds 设置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
 ## 更新与数据保护
 
 部署更新与发布内容分离。Studio 和 Worker 会校验本次发布的模板指纹。在 Publishing 中使用 Update layout，可基于线上快照生成新模板。图片、旧版本源与已发布的内容寻址资源都由 R2 保留。备份与恢复通过 Studio 操作。较大的站点应同时保存独立的 R2 数据备份。
