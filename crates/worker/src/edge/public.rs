@@ -185,7 +185,7 @@ async fn fallback(request: &Request, url: &Url) -> Result<Response> {
         if request.method() == Method::Head {
             builder.empty()
         } else {
-            builder.from_bytes(rendered.into_bytes())?
+            builder.fixed(rendered.into_bytes())
         }
     };
     secure_reader(&mut response, mime)?;

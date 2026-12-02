@@ -117,7 +117,15 @@ try {
   await ready();
   assert.equal((await fetch(`${base}/api/drafts`)).status, 401);
   assert.equal((await fetch(`${base}/private/account.json`)).status, 404);
-  assert.equal((await fetch(`${base}/`)).status, 200);
+  for (const [path, contentType] of [
+    ['/', 'text/html; charset=utf-8'],
+    ['/feed.xml', 'application/rss+xml; charset=utf-8'],
+    ['/sitemap.xml', 'application/xml; charset=utf-8'],
+  ]) {
+    const response = await fetch(`${base}${path}`);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('content-type'), contentType, path);
+  }
 
   const executable = process.env.NUVORA_CHROMIUM ?? (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   browser = await chromium.launch({executablePath: executable, args: ['--no-sandbox']});
