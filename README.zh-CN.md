@@ -10,15 +10,17 @@ Nuvora 是一套基于 Rust 和 Dioxus 的个人内容创作与发布系统。�
 
 ## 部署到 Cloudflare
 
-使用此按钮创建新的 Nuvora 站点。
+### 使用已有 GitHub 仓库
+
+在 **Workers & Pages → Create application → GitHub** 中选择已有的 Nuvora 仓库或 Fork。 [导入已有 GitHub 仓库](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
+
+如果已经有 Worker，在该 Worker 的 **Settings → Builds → Connect** 中选择仓库。 [更新已有 Worker](docs/DEPLOYMENT.md#为现有-worker-连接仓库)
+
+### 从模板创建 GitHub 仓库
 
 [![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/RS-Imagine/nuvora)
 
-Cloudflare 会在你的 GitHub 账号中创建仓库，预填构建和部署命令，并创建 Worker 和私有 R2 桶。为站点生成随机 `SETUP_TOKEN` 并填入部署表单。部署成功后，用同一个值在 `/studio/` 创建管理员账户。
-
-如果要用已有的 Fork 创建新站点，在 Workers & Pages 中选择 **Create application → GitHub**，再选中自己的 Fork。 [导入已有 Fork](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
-
-如果站点已经部署，在现有 Worker 的 **Settings → Builds** 中操作。 [更新已有 Worker](docs/DEPLOYMENT.md#为现有-worker-连接仓库)
+为新仓库选择一个可用的 GitHub 名称。Cloudflare 会预填构建和部署命令，并创建 Worker 和私有 R2 桶。为站点生成随机 `SETUP_TOKEN` 并填入部署表单，再用同一个值在 `/studio/` 创建管理员。
 
 ## 本地开发
 

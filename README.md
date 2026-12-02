@@ -10,15 +10,17 @@ Nuvora is a Rust-first personal publishing system. Write articles and field note
 
 ## Deploy to Cloudflare
 
-Use the deploy button to create a new Nuvora site.
+### Use an existing GitHub repository
+
+Select your Nuvora repository or fork in **Workers & Pages → Create application → GitHub**. [Import an existing GitHub repository](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
+
+To deploy to a Worker you already have, use **Settings → Builds → Connect** on that Worker. [Update an existing Worker](docs/DEPLOYMENT.md#为现有-worker-连接仓库)
+
+### Create a GitHub repository from the template
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/RS-Imagine/nuvora)
 
-Cloudflare creates a repository in your GitHub account, pre-fills the build and deploy commands, and provisions a Worker and a private R2 bucket. Generate a private `SETUP_TOKEN` for your site and enter it in the deploy form. Use it to create your administrator account at `/studio/` after deployment.
-
-To create a site from an existing fork, choose **Create application → GitHub** in Workers & Pages and select your fork. [Import an existing fork](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
-
-To update a site already on Cloudflare, open **Settings → Builds** on its Worker. [Update an existing Worker](docs/DEPLOYMENT.md#为现有-worker-连接仓库)
+Choose an available name for the new GitHub repository. Cloudflare pre-fills the build and deploy commands and provisions a Worker and a private R2 bucket. Enter a private `SETUP_TOKEN` in the deploy form and use it to create your administrator account at `/studio/`.
 
 ## Run locally
 

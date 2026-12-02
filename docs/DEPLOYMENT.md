@@ -2,11 +2,19 @@
 
 ## 从 GitHub 部署
 
-此入口用于创建新站点。已有站点请进入对应 Worker 的设置。 [更新已有 Worker](#为现有-worker-连接仓库)
+### 使用已有 GitHub 仓库
+
+通过 **Workers & Pages → Create application → GitHub** 选择已有的 Nuvora 仓库或 Fork。已有 Worker 的用户可以直接在该 Worker 的设置中连接仓库。 [导入已有 GitHub 仓库](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create) · [更新已有 Worker](#为现有-worker-连接仓库)
+
+### 从模板创建 GitHub 仓库
 
 [![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/RS-Imagine/nuvora)
 
-通过按钮部署时，Cloudflare 会创建一份 GitHub 仓库，并在你的 Cloudflare 账号中部署 Worker。已有 Fork 的用户可从 **Workers & Pages → Create application → GitHub** 导入自己的仓库。首次操作时按提示授权 Cloudflare Workers & Pages 访问所选仓库。如账号还未启用 R2，按 Cloudflare 提示启用。 [部署已有 Fork](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
+按钮会在所选的 GitHub 账号中创建一个仓库，并部署新的 Worker。为新仓库选择该 GitHub 账号内尚未使用的名字。
+
+### 部署设置
+
+首次操作时按提示授权 Cloudflare Workers & Pages 访问仓库。如账号还未启用 R2，按 Cloudflare 提示启用。
 
 | 设置 | 建议值 |
 | --- | --- |
@@ -17,9 +25,9 @@
 | 部署命令 | `npm run deploy` |
 | Node.js | `.node-version` 固定为 `24.19.0` |
 
-部署入口从 `package.json` 识别构建和部署命令，从 `wrangler.jsonc` 识别资源，从 `.dev.vars.example` 识别 `SETUP_TOKEN`。在有同名项目的账号中测试新部署时，分别为新 GitHub 仓库、Worker 和私有 R2 桶选择空闲名称。绑定名保持 `STORAGE`。
+部署入口从 `package.json` 识别构建和部署命令，从 `wrangler.jsonc` 识别资源，从 `.dev.vars.example` 识别 `SETUP_TOKEN`。如果在同一 Cloudflare 账号另建测试站点，为测试站点选择独立的 Worker 名称和私有 R2 桶。绑定名保持 `STORAGE`。
 
-用密码管理器生成 `SETUP_TOKEN`，也可以用 `openssl rand -hex 32` 生成。通过按钮部署时填写表单中的 Secret。导入已有 Fork 时，可在 Worker 的 **Settings → Variables and Secrets** 中添加该运行时 Secret。它允许的长度是 16 至 128 字节。
+用密码管理器生成 `SETUP_TOKEN`，也可以用 `openssl rand -hex 32` 生成。通过按钮部署时填写表单中的 Secret。导入已有仓库时，可在 Worker 的 **Settings → Variables and Secrets** 中添加该运行时 Secret。它允许的长度是 16 至 128 字节。
 
 构建成功后打开 Worker 的 HTTPS 地址，在 `/studio/` 使用同一个 `SETUP_TOKEN` 创建管理员。Studio 会从访问地址设置初始 Canonical origin。发布第一篇文章后，可查看首页、`/feed.xml` 和 `/sitemap.xml`。
 
