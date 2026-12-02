@@ -8,6 +8,14 @@ Nuvora is a Rust-first personal publishing system. Write articles and field note
 - Studio supports drafts, live preview, image upload, selective publishing, address redirects, and backup and restore.
 - Nuvora UI is a standalone Dioxus crate with HCT themes, design tokens, form controls, navigation, and overlays. It has an independent Gallery.
 
+## Deploy to Cloudflare
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/RS-Imagine/nuvora)
+
+Cloudflare creates a repository in your GitHub account, pre-fills the build and deploy commands, and provisions a Worker and a private R2 bucket. Generate a private `SETUP_TOKEN` for your site and enter it in the deploy form. Use it to create your administrator account at `/studio/` after deployment.
+
+To deploy an existing fork, choose **Create application → GitHub** in Workers & Pages and select your fork. [Deploy an existing fork](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create) · [Deployment guide](docs/DEPLOYMENT.md)
+
 ## Run locally
 
 Install the pinned Rust and build tools and create a local setup secret, then run the shared Cargo command. [Development guide](docs/DEVELOPMENT.md)

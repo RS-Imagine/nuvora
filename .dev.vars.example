@@ -1,2 +1,2 @@
-# Add a random value that is private to your local development site.
+# Generate a private setup key for this site, for example with openssl rand -hex 32.
 SETUP_TOKEN=

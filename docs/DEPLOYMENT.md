@@ -1,38 +1,44 @@
 # 部署
 
-部署配置使用 `wrangler.jsonc`。第一次部署时，选择自己 Cloudflare 账户中的新 Worker 和新私有 R2 桶。将配置中的桶名改为自建的 Nuvora 桶。自定义域名应绑定 Worker。
+## 从 GitHub 部署
 
-## 验证产物
+[![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/RS-Imagine/nuvora)
+
+通过按钮部署时，Cloudflare 会创建一份 GitHub 仓库，并在你的 Cloudflare 账号中部署 Worker。已有 Fork 的用户可从 **Workers & Pages → Create application → GitHub** 导入自己的仓库。首次操作时按提示授权 Cloudflare Workers & Pages 访问所选仓库。如账号还未启用 R2，按 Cloudflare 提示启用。 [部署已有 Fork](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
+
+| 设置 | 建议值 |
+| --- | --- |
+| 生产分支和项目根目录 | `main` 和 `/` |
+| Worker 名称 | `nuvora` |
+| R2 桶和绑定 | 私有桶 `nuvora-storage`，绑定 `STORAGE` |
+| 构建命令 | `npm run build` |
+| 部署命令 | `npm run deploy` |
+| Node.js | `.node-version` 固定为 `24.19.0` |
+
+部署入口从 `package.json` 识别构建和部署命令，从 `wrangler.jsonc` 识别资源，从 `.dev.vars.example` 识别 `SETUP_TOKEN`。如账号中已经部署了另一套 Nuvora，为新站点选择独立的 Worker 和私有 R2 桶。绑定名保持 `STORAGE`。
+
+用密码管理器生成 `SETUP_TOKEN`，也可以用 `openssl rand -hex 32` 生成。通过按钮部署时填写表单中的 Secret。导入已有 Fork 时，可在 Worker 的 **Settings → Variables and Secrets** 中添加该运行时 Secret。它允许的长度是 16 至 128 字节。
+
+构建成功后打开 Worker 的 HTTPS 地址，在 `/studio/` 使用同一个 `SETUP_TOKEN` 创建管理员。Studio 会从访问地址设置初始 Canonical origin。发布第一篇文章后，可查看首页、`/feed.xml` 和 `/sitemap.xml`。
+
+[Cloudflare 部署按钮](https://developers.cloudflare.com/workers/platform/deploy-buttons/) · [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) · [Worker Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+## 为现有 Worker 连接仓库
+
+在当前 Worker 的 **Settings → Builds → Connect** 中选择自己的 Nuvora 仓库。选择生产分支并检查已检测到的构建和部署命令。将仓库中的 Worker 名称和 R2 桶名设为现有部署使用的值。
+
+[连接现有 Worker](https://developers.cloudflare.com/workers/ci-cd/builds/#connect-an-existing-worker)
+
+## 使用 Wrangler 部署
+
+使用开发指南中的工具链。将 `wrangler.jsonc` 中的 Worker 和 R2 桶指向自己的部署，并在 Worker 上设置 `SETUP_TOKEN`。本地检查打包后，登录 Wrangler 并运行 `cargo xtask deploy`。
 
 ```sh
 npm ci
 cargo xtask deploy --dry-run
 ```
 
-该命令校验本地构建、静态资产和 Worker 模块的打包。远端部署需要 Cloudflare 账号与适当的 Worker 及 R2 权限。
-
-## 独立环境首次上线
-
-在 Cloudflare 新建 R2 桶。保留桶私有访问设置，将桶作为 `STORAGE` 绑定到 Nuvora。按配置添加 `ASSETS` 与 `LOGIN_LIMITER`，将 `SETUP_TOKEN` 配置为 Worker Secret。口令应为独立生成的 16 至 128 字节随机值。
-
-经目标环境核对后，使用 `cargo xtask deploy`。用 HTTPS 打开站点的 `/studio/` 完成初始化。在 Settings 中核对 Canonical origin 后发布网站设置，再发布文章。通过该 Worker 的地址检查 RSS、站点地图、文章及媒体。
-
-[Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/) · [Worker Secret](https://developers.cloudflare.com/workers/configuration/secrets/) · [私有 R2 bindings](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
-
-## GitHub 自动部署
-
-在现有 `nuvora` Worker 的 **Settings → Build → Connect** 中选择 Nuvora 的 GitHub 仓库。首次连接时按 GitHub 提示授权 Cloudflare Workers & Pages，并为当前 Worker 创建构建令牌。生产分支选 `main`，根目录用 `/`。
-
-| 设置 | 值 |
-| --- | --- |
-| Build command | `bash scripts/cloudflare-build.sh` |
-| Deploy command | `./node_modules/.bin/wrangler deploy --keep-vars` |
-| `NODE_VERSION` | `24.19.0` |
-| `SKIP_DEPENDENCY_INSTALL` | `1` |
-
-构建脚本根据仓库配置安装工具链、校验预编译工具，并调用 `cargo xtask build`。将 `SETUP_TOKEN` 配置在 Worker 的运行时 Secrets 中。首次构建成功后检查首页、`/studio/` 和 `/api/status`。
-
-[连接现有 Worker](https://developers.cloudflare.com/workers/ci-cd/builds/#connect-an-existing-worker) · [Workers Builds 设置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+[本地开发](DEVELOPMENT.md) · [Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/)
 
 ## 更新与数据保护
 

@@ -8,6 +8,16 @@ Nuvora 是一套基于 Rust 和 Dioxus 的个人内容创作与发布系统。�
 - Studio 支持初始化账户、草稿保存和自动保存、实时预览、增量发布与撤销、地址重定向、图片库、主题设置和备份恢复。
 - Nuvora UI 提供可独立复用的 Dioxus 组件、种子色主题、导航和弹层。Gallery 可单独运行。
 
+## 部署到 Cloudflare
+
+[![部署到 Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/RS-Imagine/nuvora)
+
+Cloudflare 会在你的 GitHub 账号中创建仓库，预填构建和部署命令，并创建 Worker 和私有 R2 桶。为站点生成随机 `SETUP_TOKEN` 并填入部署表单。部署成功后，用同一个值在 `/studio/` 创建管理员账户。
+
+已有 Fork 的用户可在 Workers & Pages 中选择 **Create application → GitHub**，再选中自己的 Fork。 [部署已有 Fork](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create) · [部署指南](docs/DEPLOYMENT.md)
+
+## 本地开发
+
 按开发指南安装固定版本的工具并设置本地初始化口令。运行 `cargo xtask dev` 后访问 `http://127.0.0.1:8787/` 和 `http://127.0.0.1:8787/studio/`。用 `cargo xtask ui` 打开组件 Gallery。
 
 [本地开发](docs/DEVELOPMENT.md) · [部署](docs/DEPLOYMENT.md)

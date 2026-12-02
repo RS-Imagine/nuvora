@@ -2,6 +2,20 @@
   "name": "nuvora-tools",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "bash scripts/cloudflare-build.sh",
+    "deploy": "wrangler deploy --keep-vars"
+  },
+  "cloudflare": {
+    "bindings": {
+      "STORAGE": {
+        "description": "Use a dedicated private R2 bucket for Nuvora posts, drafts, media and accounts. The suggested name is `nuvora-storage`."
+      },
+      "SETUP_TOKEN": {
+        "description": "Generate a private random value, for example with a password manager or `openssl rand -hex 32`. Enter the same value as the Setup key on the first visit to `/studio/`."
+      }
+    }
+  },
   "engines": {
     "node": ">=22.12.0"
   },
