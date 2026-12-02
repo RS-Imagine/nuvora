@@ -1,0 +1,28 @@
+[package]
+name = "nuvora-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+nuvora-core.workspace = true
+nuvora-client.workspace = true
+nuvora-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+worker = "=0.9.0"
+base64 = "=0.22.1"
+blake3.workspace = true
+futures-util = "=0.3.34"
+imagesize = "=0.15.0"
+subtle = "=2.6.1"
+web-sys = { workspace = true, features = ["Crypto", "CryptoKey", "SubtleCrypto", "WorkerGlobalScope"] }
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

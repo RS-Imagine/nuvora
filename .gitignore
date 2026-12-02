@@ -1,0 +1,13 @@
+/target/
+/dist/
+/.wrangler/
+/node_modules/
+**/target/
+**/node_modules/
+**/.wrangler/
+**/.dx/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

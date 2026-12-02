@@ -1,0 +1,17 @@
+[package]
+name = "nuvora-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+nuvora-core.workspace = true
+nuvora-ui.workspace = true
+dioxus.workspace = true
+dioxus-ssr.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+blake3.workspace = true

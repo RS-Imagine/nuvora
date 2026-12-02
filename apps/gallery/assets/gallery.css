@@ -1,0 +1,13 @@
+.gallery { min-block-size: 100vh; background: var(--nv-surface); color: var(--nv-on-surface); padding: clamp(1rem, 4vw, 4rem); padding-block-end: var(--nv-space-8); }
+.gallery .nv-appbar { max-width: var(--nv-shell); margin: auto; padding-block-end: var(--nv-space-5); margin-block-end: var(--nv-space-5); border-block-end: 1px solid var(--nv-divider); }
+.gallery-scaffold { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--nv-space-5); max-width: var(--nv-shell); margin: auto; }
+.gallery .nv-sidebar { position: sticky; inset-block-start: var(--nv-space-4); }
+.gallery .nv-scaffold-main, .gallery-demo { display: grid; gap: var(--nv-space-5); align-content: start; }
+.gallery .nv-scaffold-main > section { scroll-margin-top: var(--nv-space-5); }
+.gallery-grid, .gallery-theme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--nv-space-4); }
+.gallery-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nv-space-2); }
+.gallery .nv-glass:not(.nv-dock, .nv-dialog, .nv-menu, .nv-toast) { padding: var(--nv-space-5); border-radius: var(--nv-radius-card); }
+@media (max-width: 48rem) {
+  .gallery-scaffold, .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+  .gallery .nv-sidebar { display: none; }
+}

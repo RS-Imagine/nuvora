@@ -1,0 +1,155 @@
+{
+  "studioLogin": {
+    "ttfbMs": 18,
+    "domContentLoadedMs": 114,
+    "fcpMs": 448,
+    "resources": [
+      {
+        "path": "/studio.css",
+        "encodedBytes": 7056,
+        "decodedBytes": 35180
+      },
+      {
+        "path": "/studio-init.js",
+        "encodedBytes": 234,
+        "decodedBytes": 384
+      },
+      {
+        "path": "/assets/nuvora-web-dxh16bba074db7dd637.js",
+        "encodedBytes": 14100,
+        "decodedBytes": 59014
+      },
+      {
+        "path": "/assets/nuvora-web_bg-dxh6fe712efd2dc9cfd.wasm",
+        "encodedBytes": 1134433,
+        "decodedBytes": 2994088
+      },
+      {
+        "path": "/favicon.svg",
+        "encodedBytes": 274,
+        "decodedBytes": 274
+      },
+      {
+        "path": "/api/session",
+        "encodedBytes": 54,
+        "decodedBytes": 34
+      },
+      {
+        "path": "/api/status",
+        "encodedBytes": 41,
+        "decodedBytes": 21
+      }
+    ]
+  },
+  "editorPreviewMs": 224,
+  "firstPublishMs": 821,
+  "notePublishMs": 843,
+  "reader": {
+    "ttfbMs": 13,
+    "domContentLoadedMs": 90,
+    "fcpMs": 140,
+    "resources": [
+      {
+        "path": "/_nuvora/2175eaeef0169e5bc9b0c9a3db84039caf15f7016631728a7b297840a49af2d1.css",
+        "encodedBytes": 5721,
+        "decodedBytes": 25923
+      },
+      {
+        "path": "/_nuvora/6cc89e91ee22b7bbb6d7d101f9a04007ac7467996272e5f7f4ab1a6bbaecbbd7.js",
+        "encodedBytes": 1536,
+        "decodedBytes": 4294
+      },
+      {
+        "path": "/media/7adaab2c889b74218d8a959c3be596dd7fa8fbf52d921da05595e4d708f62330.jpg",
+        "encodedBytes": 173701,
+        "decodedBytes": 173701
+      },
+      {
+        "path": "/favicon.svg",
+        "encodedBytes": 274,
+        "decodedBytes": 274
+      }
+    ]
+  },
+  "incrementalPublishMs": 2040,
+  "mobile": {
+    "ttfbMs": 23,
+    "domContentLoadedMs": 242,
+    "fcpMs": 300,
+    "resources": [
+      {
+        "path": "/_nuvora/2175eaeef0169e5bc9b0c9a3db84039caf15f7016631728a7b297840a49af2d1.css",
+        "encodedBytes": 5721,
+        "decodedBytes": 25923
+      },
+      {
+        "path": "/_nuvora/6cc89e91ee22b7bbb6d7d101f9a04007ac7467996272e5f7f4ab1a6bbaecbbd7.js",
+        "encodedBytes": 1536,
+        "decodedBytes": 4294
+      },
+      {
+        "path": "/media/7adaab2c889b74218d8a959c3be596dd7fa8fbf52d921da05595e4d708f62330.jpg",
+        "encodedBytes": 173701,
+        "decodedBytes": 173701
+      },
+      {
+        "path": "/favicon.svg",
+        "encodedBytes": 209,
+        "decodedBytes": 274
+      }
+    ]
+  },
+  "readerHtml": {
+    "bytes": 7553,
+    "gzipBytes": 2541
+  },
+  "stages": [
+    {
+      "sent": 21,
+      "reused": 0
+    },
+    {
+      "sent": 3,
+      "reused": 18
+    },
+    {
+      "sent": 2,
+      "reused": 19
+    },
+    {
+      "sent": 11,
+      "reused": 10
+    },
+    {
+      "sent": 14,
+      "reused": 7
+    },
+    {
+      "sent": 8,
+      "reused": 9
+    }
+  ],
+  "worker": {
+    "bytes": 3445047,
+    "gzipBytes": 980542
+  },
+  "studioCss": {
+    "bytes": 35180,
+    "gzipBytes": 7056
+  },
+  "readerJs": {
+    "bytes": 4294,
+    "gzipBytes": 1536
+  },
+  "studioWasm": {
+    "bytes": 2979266,
+    "gzipBytes": 1130106
+  },
+  "studioJs": {
+    "bytes": 59014,
+    "gzipBytes": 14100
+  },
+  "nativeDigestParity": true,
+  "resumedPublication": true,
+  "chromium": "151.0.7922.173"
+}

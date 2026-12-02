@@ -1,0 +1,14 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "=1.0.105"
+nuvora-core.workspace = true
+nuvora-render.workspace = true
+nuvora-studio.workspace = true
+serde_json.workspace = true

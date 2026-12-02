@@ -1,0 +1,5 @@
+[application]
+name = "nuvora-web"
+
+[web.app]
+title = "Nuvora Studio"

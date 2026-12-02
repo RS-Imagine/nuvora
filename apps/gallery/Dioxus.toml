@@ -1,0 +1,5 @@
+[application]
+name = "nuvora-gallery"
+
+[web.app]
+title = "Nuvora UI Gallery"

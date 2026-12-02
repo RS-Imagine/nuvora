@@ -1,0 +1,15 @@
+[package]
+name = "nuvora-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+default = ["web"]
+web = ["dioxus/web", "dioxus/launch"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dioxus.workspace = true
+nuvora-studio.workspace = true
