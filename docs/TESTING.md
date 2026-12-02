@@ -10,7 +10,7 @@
 | Phase 1 原型 | Rust 原生、Dioxus Web 浏览器、独立 Web Worker 和本地 Cloudflare Worker 的 RSX 输出逐字节相同。原型验证了 R2 条件创建/更新、HTMLRewriter、静态资源绑定和 Signals。 |
 | 单元及集成 | Nuvora 原生 Rust 8 项测试覆盖内容模型、地址、Markdown、图片引用、发布选择、静态文档、公开索引和 HCT 对比。 |
 | 构建及静态检查 | `cargo xtask check` 包含原生、Studio Web、Gallery Web 和 Worker WASM 的格式及 Clippy 检查。 |
-| 本地端到端 | Chromium 与 Wrangler 覆盖初始化、登录、保存/自动保存、实时预览、图片、首次发布、更新、地址重定向、主题更新、旧 CSS、版本历史、撤销、备份恢复、条件写入、Origin 和 CSRF。 |
+| 本地端到端 | Chromium 与 Wrangler 覆盖初始化、登录、保存/自动保存、实时预览、图片、首次发布、更新、地址重定向、主题更新、旧 CSS、版本历史、撤销、备份恢复、条件写入、Origin 和 CSRF。测试在认证流程中施加 Cloudflare 线上 PBKDF2 的 100,000 次迭代上限。 |
 | 发布校验 | 浏览器与原生 Rust 对同一快照计算了相同的文件摘要，且 Worker 接受规范输出。独立用例检查错误摘要、未完整提交、重载后继续、取消和迟到提交。 |
 | Reader | 关闭 JavaScript 浏览文章，检查 HTML、MathML、代码高亮、目录、RSS、Sitemap、图片权限、HEAD、ETag 和主题持久化。 |
 | UI Gallery | Chromium 验证禁用与加载状态、键盘焦点、Escape、弹层、主题、减少动效、关闭透明度与 390px 视口。 |

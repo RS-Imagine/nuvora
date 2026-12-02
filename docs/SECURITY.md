@@ -4,9 +4,11 @@ Nuvora 用一个私有 R2 桶保存源、账号、会话及待发布数据。公
 
 ## 账户和会话
 
-初始化通过 Worker Secret、来源校验和 R2 条件写入。每个密码使用随机盐和 Web Crypto 的 PBKDF2-SHA-256，新账户使用 600,000 次迭代。会话包含独立的 256 位随机值和 CSRF token，会话索引只存摘要。Cookie 使用 `__Host-`、`Secure`、`HttpOnly`、`SameSite=Strict`。会话的有效期为七天，账户修改轮换账号版本。每日任务清理过期会话。登录与初始化通过 Cloudflare Rate Limit binding 控制每来源的尝试。本地 Workerd 在合成输入上执行 600,000 次迭代约需 70 ms。部署的 CPU 配额以预发布实测为准。
+初始化通过随机生成的 Worker Secret、来源校验和 R2 条件写入。新建或更换密码时，Nuvora 使用独立随机盐和 Web Crypto PBKDF2-SHA-256。迭代次数取 Cloudflare Workers 线上允许的 100,000 次，并随哈希保存。登录和初始化通过 Cloudflare Rate Limit binding 限制每个来源的尝试次数。
 
-[OWASP 密码存储指南](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+[Cloudflare Workerd 的 PBKDF2 实现](https://github.com/cloudflare/workerd/blob/main/src/workerd/api/crypto/pbkdf2.c%2B%2B) · [OWASP 密码存储指南](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+
+会话包含独立的 256 位随机值和 CSRF token，会话索引只存摘要。Cookie 使用 `__Host-`、`Secure`、`HttpOnly`、`SameSite=Strict`。会话有效期为七天，账户修改会轮换账号版本。每日任务清理过期会话。
 
 写接口检查精确 Origin 和 CSRF token。草稿、媒体目录、账户及发布指针通过 R2 条件更新处理并发。备份导入校验格式、BLAKE3 摘要、内容限制和图片元数据，以草稿版本检查为最终写入条件。它的作用域是草稿和待发布设置。
 

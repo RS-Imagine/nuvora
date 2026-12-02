@@ -20,7 +20,8 @@ use super::{
 const ACCOUNT: &str = "private/account.json";
 const COOKIE: &str = "__Host-nuvora_session";
 const SESSION_SECONDS: u32 = 7 * 24 * 60 * 60;
-const PBKDF2_ITERATIONS: u32 = 600_000;
+// Hosted Cloudflare Workers cap PBKDF2 at 100,000 iterations.
+const PBKDF2_ITERATIONS: u32 = 100_000;
 const AUTH_BYTES: usize = 16 * 1024;
 
 #[derive(Serialize, Deserialize)]

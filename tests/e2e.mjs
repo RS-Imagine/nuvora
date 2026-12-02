@@ -4,7 +4,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
-import { resolve, join } from 'node:path';
+import { resolve, join, relative, sep } from 'node:path';
 import { once } from 'node:events';
 import { gzipSync } from 'node:zlib';
 import { performance } from 'node:perf_hooks';
@@ -100,7 +100,20 @@ try {
   const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
   delete config.$schema;
   config.name = 'nuvora-local-test';
-  config.main = resolve(config.main);
+  const workerEntry = relative(directory, resolve(config.main)).split(sep).join('/');
+  config.main = join(directory, 'worker.mjs');
+  // Local workerd permits more PBKDF2 iterations than hosted Cloudflare Workers.
+  await writeFile(config.main, `
+    const subtle = Object.getPrototypeOf(crypto.subtle);
+    const deriveBits = subtle.deriveBits;
+    subtle.deriveBits = function (algorithm, ...args) {
+      if (algorithm.name === 'PBKDF2' && algorithm.iterations > 100_000) {
+        return Promise.reject(new DOMException('PBKDF2 iteration limit exceeded', 'NotSupportedError'));
+      }
+      return deriveBits.call(this, algorithm, ...args);
+    };
+    export { default } from ${JSON.stringify(workerEntry)};
+  `);
   config.assets.directory = resolve(config.assets.directory);
   config.r2_buckets[0].bucket_name = 'nuvora-local-test-storage';
   const configPath = join(directory, 'wrangler.jsonc');
@@ -117,6 +130,12 @@ try {
   await ready();
   assert.equal((await fetch(`${base}/api/drafts`)).status, 401);
   assert.equal((await fetch(`${base}/private/account.json`)).status, 404);
+  const uninitializedLogin = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Origin: base},
+    body: JSON.stringify({email, password}),
+  });
+  assert.equal(uninitializedLogin.status, 401);
   for (const [path, contentType] of [
     ['/', 'text/html; charset=utf-8'],
     ['/feed.xml', 'application/rss+xml; charset=utf-8'],
