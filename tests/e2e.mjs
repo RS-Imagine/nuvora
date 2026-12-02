@@ -178,7 +178,17 @@ try {
   await studio.getByRole('button', {name: 'Sign in', exact: true}).click();
   await studio.getByRole('heading', {name: 'Overview', exact: true}).waitFor();
 
-  await studio.getByRole('link', {name: 'Images', exact: true}).click();
+  await studio.evaluate(() => {
+    document.querySelector('.studio-route').addEventListener('animationstart', event => {
+      if (event.animationName === 'nv-content-in' && event.target.querySelector('h1')?.textContent === 'Images') {
+        window.studioRouteAnimated = true;
+      }
+    });
+  });
+  const imagesLink = studio.getByRole('link', {name: 'Images', exact: true});
+  await imagesLink.click();
+  await studio.waitForFunction(() => window.studioRouteAnimated);
+  assert.equal(await imagesLink.getAttribute('aria-current'), 'page');
   const coverPath = resolve('tests/fixtures/tetons.jpg');
   const scenic = existsSync(coverPath);
   const fixture = scenic ? coverPath : {
@@ -193,6 +203,9 @@ try {
 
   await studio.getByRole('link', {name: 'Articles', exact: true}).click();
   await studio.getByRole('link', {name: 'New article', exact: true}).click();
+  await studio.getByRole('heading', {name: 'New article', exact: true}).waitFor();
+  assert.equal(await studio.getByRole('navigation', {name: 'Studio navigation'})
+    .getByRole('link', {name: 'Articles', exact: true}).getAttribute('aria-current'), 'location');
   await studio.getByLabel('Title', {exact: true}).fill('The weather of an afternoon');
   await studio.getByLabel('Summary', {exact: true}).fill('A walk beneath the Tetons, with a notebook, summer rain, and room to notice.');
   const chapter = [
@@ -255,7 +268,17 @@ try {
 
   const reader = await context.newPage();
   reader.on('pageerror', error => pageErrors.push(error.message));
+  await reader.addInitScript(() => {
+    window.addEventListener('pagereveal', ({viewTransition}) => {
+      window.readerPageAnimation = viewTransition ? 'pending' : 'none';
+      viewTransition?.ready.then(() => {
+        window.readerPageAnimation = document.getAnimations()
+          .find(animation => animation.animationName === 'reader-page-in')?.animationName;
+      }).catch(() => {});
+    });
+  });
   await reader.goto(base);
+  const nativeTransitions = await reader.evaluate(() => 'PageRevealEvent' in window && 'CSSViewTransitionRule' in window);
   await reader.getByRole('heading', {name: 'A quiet space for your thoughts.'}).waitFor();
   await reader.waitForLoadState('load');
   measurements.reader = await measureNavigation(reader);
@@ -264,6 +287,9 @@ try {
   await reader.getByRole('button', {name: 'Search', exact: true}).click();
   await reader.getByRole('link', {name: 'The weather of an afternoon', exact: true}).waitFor();
   await reader.getByRole('link', {name: 'The weather of an afternoon', exact: true}).click();
+  if (nativeTransitions) {
+    await reader.waitForFunction(() => window.readerPageAnimation === 'reader-page-in');
+  }
   await reader.getByLabel('Reading settings', {exact: true}).click();
   await reader.getByLabel('Appearance', {exact: true}).selectOption('dark');
   await reader.reload();
@@ -271,6 +297,13 @@ try {
   await reader.getByLabel('Reading settings', {exact: true}).click();
   await reader.getByLabel('Appearance', {exact: true}).selectOption('light');
   await reader.getByLabel('Reading settings', {exact: true}).press('Escape');
+  if (nativeTransitions) {
+    await reader.emulateMedia({reducedMotion: 'reduce'});
+    await reader.getByRole('link', {name: 'Archive', exact: true}).click();
+    await reader.getByRole('heading', {name: 'Archive', exact: true}).waitFor();
+    await reader.waitForFunction(() => window.readerPageAnimation === 'none');
+    await reader.emulateMedia({reducedMotion: 'no-preference'});
+  }
 
   await studio.getByRole('link', {name: 'Articles', exact: true}).click();
   await studio.getByRole('link', {name: 'The weather of an afternoon', exact: true}).click();

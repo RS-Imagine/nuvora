@@ -47,39 +47,14 @@ pub fn SideSheet(id: String, title: String, children: Element) -> Element {
 
 #[component]
 pub fn SnapSheet(id: String, title: String, children: Element) -> Element {
-    let expanded = use_signal(|| false);
     rsx! {
-        Dialog { id, title, class: if expanded() { "nv-bottom-sheet nv-expanded" } else { "nv-bottom-sheet nv-snapped" },
-            SheetHandle { expanded }
+        Dialog { id, title, class: "nv-bottom-sheet nv-snapped",
+            button {
+                class: "nv-sheet-handle", r#type: "button", aria_label: "Change sheet height",
+                aria_expanded: "false",
+                span {}
+            }
             {children}
-        }
-    }
-}
-
-#[component]
-fn SheetHandle(mut expanded: Signal<bool>) -> Element {
-    let mut start = use_signal(|| None::<f64>);
-    let mut dragged = use_signal(|| false);
-    rsx! {
-        button {
-            class: "nv-sheet-handle", r#type: "button", aria_label: "Change sheet height",
-            aria_expanded: expanded(),
-            onclick: move |_| {
-                if !dragged() { expanded.toggle(); }
-                dragged.set(false);
-            },
-            onpointerdown: move |event| {
-                dragged.set(false);
-                start.set(Some(event.client_coordinates().y));
-            },
-            onpointerup: move |event| {
-                if let Some(previous) = start.take() {
-                    let distance = event.client_coordinates().y - previous;
-                    if distance.abs() >= 30.0 { dragged.set(true); expanded.set(distance < 0.0); }
-                }
-            },
-            onpointercancel: move |_| start.set(None),
-            span {}
         }
     }
 }

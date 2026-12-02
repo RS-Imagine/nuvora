@@ -51,6 +51,21 @@ try {
   const handle = page.getByRole('button', {name: 'Change sheet height'});
   await handle.press('Space');
   assert.equal(await handle.getAttribute('aria-expanded'), 'true');
+  const sheet = page.locator('#demo-snap');
+  const expandedHeight = await sheet.evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished));
+    return element.offsetHeight;
+  });
+  const grip = await handle.boundingBox();
+  const center = {x: grip.x + grip.width / 2, y: grip.y + grip.height / 2};
+  await page.mouse.move(center.x, center.y);
+  await page.mouse.down();
+  await page.mouse.move(center.x, center.y + 100, {steps: 6});
+  const draggedHeight = await sheet.evaluate(element => element.offsetHeight);
+  assert.ok(draggedHeight < expandedHeight - 50);
+  assert.equal(await handle.getAttribute('aria-expanded'), 'true');
+  await page.mouse.up();
+  assert.equal(await handle.getAttribute('aria-expanded'), 'false');
   await page.keyboard.press('Escape');
 
   const color = await page.locator('.gallery').evaluate(element => getComputedStyle(element).backgroundColor);

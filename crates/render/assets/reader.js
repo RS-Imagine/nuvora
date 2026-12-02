@@ -14,6 +14,17 @@
   root.dataset.readingSize = choose(read("size", "regular"), ["regular", "large"], "regular");
   root.dataset.transparency = read("transparency", "auto") === "solid" ? "solid" : "auto";
 
+  root.dataset.readerEntrance = "";
+  window.addEventListener("pagereveal", ({viewTransition}) => {
+    if (!viewTransition) return;
+    delete root.dataset.readerEntrance;
+    const activation = window.navigation?.activation;
+    if (activation?.navigationType === "traverse" && activation.from?.index > activation.entry.index) {
+      viewTransition.types?.add("reader-back");
+    }
+  });
+  window.addEventListener("pagehide", () => { delete root.dataset.readerEntrance; });
+
   document.addEventListener("DOMContentLoaded", () => {
     for (const [key, property] of [["theme", "theme"], ["font", "readingFont"], ["size", "readingSize"]]) {
       const select = document.getElementById(`reader-${key}`);
@@ -32,13 +43,17 @@
         write("transparency", root.dataset.transparency);
       });
     }
-    document.querySelector(".reader-preferences")?.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        const menu = event.currentTarget;
-        menu.open = false;
-        menu.querySelector("summary")?.focus();
-      }
-    });
+    const preferences = document.querySelector(".reader-preferences");
+    if (preferences) {
+      preferences.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !preferences.open) return;
+        preferences.open = false;
+        preferences.querySelector("summary")?.focus();
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (preferences.open && !preferences.contains(event.target)) preferences.open = false;
+      });
+    }
 
     const form = document.getElementById("reader-search");
     if (!form) return;

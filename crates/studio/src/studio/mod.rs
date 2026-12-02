@@ -115,6 +115,25 @@ enum Route {
     Unknown { segments: Vec<String> },
 }
 
+const NAVIGATION: [(Route, &str, &str, Glyph); 6] = [
+    (Route::Overview {}, "Overview", "Overview", Glyph::Grid),
+    (Route::Articles {}, "Articles", "Articles", Glyph::File),
+    (Route::NotesPage {}, "Field notes", "Notes", Glyph::Note),
+    (Route::MediaPage {}, "Images", "Images", Glyph::Image),
+    (
+        Route::PublicationPage {},
+        "Publishing",
+        "Publish",
+        Glyph::Upload,
+    ),
+    (
+        Route::SettingsPage {},
+        "Settings",
+        "Settings",
+        Glyph::Sliders,
+    ),
+];
+
 #[component]
 pub fn App() -> Element {
     let mut gate = use_signal(|| Gate::Loading);
@@ -256,6 +275,22 @@ fn StudioShell() -> Element {
     let studio = use_context::<Studio>();
     let session = studio.session();
     let site = studio.drafts.read().value.site.title.clone();
+    let route = use_route::<Route>();
+    let section = match &route {
+        Route::NewArticle {} | Route::EditArticle { .. } => &Route::Articles {},
+        current => current,
+    };
+    let selected = NAVIGATION.iter().position(|(to, _, _, _)| to == section);
+    let current_kind = if section == &route {
+        "page"
+    } else {
+        "location"
+    };
+    let nav_style = format!(
+        "--studio-nav-count: {}; --studio-nav-index: {};",
+        NAVIGATION.len(),
+        selected.unwrap_or_default()
+    );
     rsx! {
         a { class: "nv-skip", href: "#main-content", "Skip to content" }
         Scaffold { class: "studio-shell",
@@ -266,13 +301,16 @@ fn StudioShell() -> Element {
                             span { class: "studio-mark", Icon { glyph: Glyph::Pen, size: 21 } }
                             span { "Nuvora" small { "Studio" } }
                         }
-                        nav { class: "studio-nav", aria_label: "Studio navigation",
-                            Nav { to: Route::Overview {}, label: "Overview", glyph: Glyph::Grid }
-                            Nav { to: Route::Articles {}, label: "Articles", glyph: Glyph::File }
-                            Nav { to: Route::NotesPage {}, label: "Field notes", glyph: Glyph::Note }
-                            Nav { to: Route::MediaPage {}, label: "Images", glyph: Glyph::Image }
-                            Nav { to: Route::PublicationPage {}, label: "Publishing", glyph: Glyph::Upload }
-                            Nav { to: Route::SettingsPage {}, label: "Settings", glyph: Glyph::Sliders }
+                        nav { class: "studio-nav", style: nav_style, aria_label: "Studio navigation",
+                            "data-selected": selected.is_some().then_some("true"),
+                            for (index, (to, label, compact_label, glyph)) in NAVIGATION.into_iter().enumerate() {
+                                Link { key: "{label}", to, aria_label: label,
+                                    aria_current: (selected == Some(index)).then_some(current_kind),
+                                    Icon { glyph, size: 19 }
+                                    span { class: "studio-nav-label", "{label}" }
+                                    span { class: "studio-nav-compact", aria_hidden: "true", "{compact_label}" }
+                                }
+                            }
                         }
                         div { class: "studio-sidebar-footer",
                             Link { to: Route::AccountPage {}, class: "studio-account", Avatar { name: site.clone() }
@@ -298,21 +336,11 @@ fn StudioShell() -> Element {
                         Toast { message: notice.message.clone() }
                     }
                 }
-                Outlet::<Route> {}
+                div { class: "studio-route", Outlet::<Route> {} }
                 span { class: "studio-account-hint nv-muted", "{session.email}" }
             }
         }
     }
-}
-
-#[component]
-fn Nav(to: Route, label: String, glyph: Glyph) -> Element {
-    let route = use_route::<Route>();
-    let editing = matches!(to, Route::Articles {})
-        && matches!(route, Route::NewArticle {} | Route::EditArticle { .. });
-    let active = to == route || editing;
-    rsx! { Link { to, class: if active { "is-active" } else { "" },
-    aria_current: active.then_some("page"), Icon { glyph, size: 19 } span { "{label}" } } }
 }
 
 #[component]

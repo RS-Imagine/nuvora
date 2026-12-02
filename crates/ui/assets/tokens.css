@@ -29,15 +29,27 @@
   --nv-breakpoint-mobile: 48rem;
   --nv-shadow-1: 0 6px 24px rgb(9 25 17 / .07);
   --nv-shadow-2: 0 12px 48px rgb(9 25 17 / .16);
-  --nv-ease: cubic-bezier(.2,.75,.25,1);
-  --nv-fast: 120ms;
-  --nv-standard: 220ms;
+  --nv-ease: cubic-bezier(.16, 1, .3, 1);
+  --nv-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --nv-ease-spring: cubic-bezier(.2, .85, .28, 1.08);
+  --nv-press: 85ms;
+  --nv-fast: 150ms;
+  --nv-standard: 210ms;
+  --nv-settle: 290ms;
+  --nv-enter: 340ms;
+  --nv-exit: 180ms;
   --nv-opacity-disabled: .53;
   --nv-opacity-glass: 82%;
   --nv-blur: 18px;
   --nv-z-dock: 5;
   --nv-z-overlay: 10;
   --nv-z-toast: 20;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --nv-ease-spring: linear(0, .14 9%, .47 22%, .79 37%, .966 51%, 1.028 66%, 1.018 80%, 1.005 92%, 1);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -82,13 +94,22 @@ img { max-inline-size: 100%; height: auto; }
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--nv-fast) var(--nv-ease), box-shadow var(--nv-fast) var(--nv-ease),
-    transform var(--nv-fast) var(--nv-ease);
+  transition:
+    background-color var(--nv-fast) var(--nv-ease),
+    color var(--nv-fast) var(--nv-ease),
+    box-shadow var(--nv-fast) var(--nv-ease),
+    transform var(--nv-press-time, var(--nv-settle)) var(--nv-press-ease, var(--nv-ease-spring));
 }
-.nv-button:not(:disabled):hover, .nv-chip:not(:disabled):hover {
-  box-shadow: inset 0 0 0 999px rgb(128 128 128 / .12);
+.nv-button:not(:disabled):active, .nv-chip:not(:disabled):active {
+  --nv-press-time: var(--nv-press);
+  --nv-press-ease: var(--nv-ease);
+  transform: scale(.955);
 }
-.nv-button:not(:disabled):active, .nv-chip:not(:disabled):active { transform: scale(.965); }
+@media (hover: hover) {
+  .nv-button:not(:disabled):hover, .nv-chip:not(:disabled):hover {
+    box-shadow: inset 0 0 0 999px rgb(128 128 128 / .12);
+  }
+}
 .nv-button.nv-small { min-block-size: 2.2rem; padding-inline: var(--nv-space-3); }
 .nv-button.nv-large { min-block-size: 3.15rem; padding-inline: var(--nv-space-5); font-size: var(--nv-text-md); }
 .nv-primary { background: var(--nv-primary); color: var(--nv-on-primary); }
@@ -162,7 +183,7 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
   background: var(--nv-surface-container);
   border: 1px solid var(--nv-outline);
   border-radius: var(--nv-radius-pill);
-  transition: background var(--nv-fast) var(--nv-ease);
+  transition: background-color var(--nv-fast) var(--nv-ease), border-color var(--nv-fast) var(--nv-ease);
 }
 .nv-switch-track::after {
   position: absolute;
@@ -173,7 +194,7 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
   block-size: 1rem;
   border-radius: 50%;
   background: var(--nv-muted);
-  transition: transform var(--nv-standard) var(--nv-ease);
+  transition: transform var(--nv-settle) var(--nv-ease-spring), background-color var(--nv-fast) var(--nv-ease);
 }
 .nv-switch input:checked + .nv-switch-track { background: var(--nv-primary); border-color: var(--nv-primary); }
 .nv-switch input:checked + .nv-switch-track::after { background: var(--nv-on-primary); transform: translateX(1.08rem); }
@@ -193,6 +214,7 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
   padding-inline: var(--nv-space-4);
   font-size: var(--nv-text-sm);
   cursor: pointer;
+  transition: background-color var(--nv-fast) var(--nv-ease), color var(--nv-fast) var(--nv-ease);
 }
 .nv-segments input:checked + span { background: var(--nv-primary-container); color: var(--nv-on-primary-container); font-weight: 650; }
 .nv-field progress { inline-size: 100%; }
@@ -231,6 +253,7 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
 .nv-navigation-rail a, .nv-tabs a {
   display: flex; gap: var(--nv-space-3); align-items: center; min-block-size: var(--nv-target);
   padding: var(--nv-space-2) var(--nv-space-3); color: var(--nv-muted); text-decoration: none; border-radius: var(--nv-radius-pill);
+  transition: background-color var(--nv-fast) var(--nv-ease), color var(--nv-fast) var(--nv-ease);
 }
 .nv-navigation-rail a[aria-current=page], .nv-tabs a[aria-current=page] {
   background: var(--nv-primary-container); color: var(--nv-on-primary-container); font-weight: 650;
@@ -251,9 +274,20 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
   display: grid; place-items: center; gap: .15rem; min-inline-size: 3.55rem; min-block-size: 2.85rem;
   padding: var(--nv-space-1) var(--nv-space-2); color: var(--nv-muted);
   text-decoration: none; font-size: .68rem; border-radius: var(--nv-radius-pill);
-  transition: background var(--nv-standard) var(--nv-ease);
+  transition:
+    background-color var(--nv-fast) var(--nv-ease),
+    color var(--nv-fast) var(--nv-ease),
+    transform var(--nv-press-time, var(--nv-settle)) var(--nv-press-ease, var(--nv-ease-spring));
 }
-.nv-dock a:is(:hover,[aria-current=page]) { background: var(--nv-primary-container); color: var(--nv-on-primary-container); }
+.nv-dock a:active {
+  --nv-press-time: var(--nv-press);
+  --nv-press-ease: var(--nv-ease);
+  transform: scale(.94);
+}
+.nv-dock a[aria-current=page] { background: var(--nv-primary-container); color: var(--nv-on-primary-container); }
+@media (hover: hover) {
+  .nv-dock a:hover { background: var(--nv-primary-container); color: var(--nv-on-primary-container); }
+}
 .nv-glass { background: var(--nv-surface-container); border: 1px solid var(--nv-divider); box-shadow: var(--nv-shadow-2); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background: color-mix(in srgb, white, transparent)) {
   .nv-glass:not([data-solid=true]) {
@@ -267,22 +301,100 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
   .nv-card, .nv-surface, .nv-dialog, .nv-list-group { corner-shape: squircle; }
 }
 .nv-dialog {
+  --nv-dialog-offset: translateY(.85rem) scale(.975);
+  --nv-dialog-ease: var(--nv-ease-spring);
   inline-size: min(92vw, 36rem); max-block-size: min(90vh, 50rem); padding: 0;
   overflow: auto; color: var(--nv-on-surface); border-radius: var(--nv-radius-lg);
 }
-.nv-dialog[open] { animation: nv-open var(--nv-standard) var(--nv-ease); }
-.nv-dialog::backdrop { background: rgb(8 20 16 / .45); }
+.nv-dialog[open] {
+  animation: nv-dialog-in var(--nv-enter) var(--nv-dialog-ease);
+  transition: block-size var(--nv-sheet-settle, var(--nv-enter)) var(--nv-ease);
+}
+.nv-dialog[open]::backdrop { animation: nv-scrim-in var(--nv-standard) var(--nv-ease); }
+.nv-dialog::backdrop { background-color: rgb(8 20 16 / .45); }
 .nv-dialog-content { display: grid; gap: var(--nv-space-4); padding: var(--nv-space-6); }
-.nv-bottom-sheet { margin-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; inline-size: min(100%, 42rem); }
-.nv-bottom-sheet.nv-snapped { block-size: 45dvh; }
-.nv-bottom-sheet.nv-expanded { block-size: 80dvh; }
-.nv-side-sheet { margin-inline-end: 0; min-block-size: 100dvh; border-end-end-radius: 0; border-start-end-radius: 0; }
+.nv-bottom-sheet {
+  --nv-dialog-offset: translateY(100%);
+  --nv-dialog-ease: var(--nv-ease);
+  margin-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; inline-size: min(100%, 42rem);
+}
+.nv-bottom-sheet.nv-snapped { --nv-sheet-rest: 45dvh; }
+.nv-bottom-sheet.nv-expanded { --nv-sheet-rest: 80dvh; }
+.nv-bottom-sheet:is(.nv-snapped, .nv-expanded) {
+  block-size: clamp(45dvh, var(--nv-sheet-drag-size, var(--nv-sheet-rest)), 80dvh);
+}
+.nv-bottom-sheet[data-dragging] { --nv-sheet-settle: 0ms; }
+.nv-side-sheet {
+  --nv-dialog-offset: translateX(100%);
+  --nv-dialog-ease: var(--nv-ease);
+  margin-inline-end: 0; min-block-size: 100dvh; border-end-end-radius: 0; border-start-end-radius: 0;
+}
+.nv-side-sheet:dir(rtl) { --nv-dialog-offset: translateX(-100%); }
+@supports (transition: overlay 1s allow-discrete) and (overlay: auto) {
+  .nv-dialog {
+    opacity: 0;
+    transform: var(--nv-dialog-offset);
+    transition:
+      opacity var(--nv-exit) var(--nv-ease-in),
+      transform var(--nv-exit) var(--nv-ease-in),
+      display var(--nv-exit) allow-discrete,
+      overlay var(--nv-exit) allow-discrete;
+  }
+  .nv-dialog[open] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition:
+      opacity var(--nv-standard) var(--nv-ease),
+      transform var(--nv-enter) var(--nv-dialog-ease),
+      block-size var(--nv-sheet-settle, var(--nv-enter)) var(--nv-ease),
+      display var(--nv-enter) allow-discrete,
+      overlay var(--nv-enter) allow-discrete;
+  }
+  .nv-dialog:not([open]), .nv-dialog:not([open])::backdrop { pointer-events: none; }
+  .nv-dialog::backdrop {
+    background-color: transparent;
+    transition:
+      background-color var(--nv-exit) var(--nv-ease-in),
+      display var(--nv-exit) allow-discrete,
+      overlay var(--nv-exit) allow-discrete;
+  }
+  .nv-dialog[open]::backdrop { background-color: rgb(8 20 16 / .45); animation: none; }
+  @starting-style {
+    .nv-dialog[open] { opacity: 0; transform: var(--nv-dialog-offset); }
+    .nv-dialog[open]::backdrop { background-color: transparent; }
+  }
+}
 .nv-sheet-handle { display: grid; place-items: center; background: transparent; border: 0; min-block-size: var(--nv-target); touch-action: none; }
 .nv-sheet-handle span { inline-size: 2.8rem; block-size: .3rem; border-radius: var(--nv-radius-pill); background: var(--nv-outline); }
 .nv-menu {
+  --nv-menu-offset: translateY(-.35rem) scale(.975);
   position: absolute; inset-block-start: calc(100% + var(--nv-space-2)); inset-inline-end: 0;
   z-index: var(--nv-z-overlay); min-inline-size: 13rem; padding: var(--nv-space-2);
   border-radius: var(--nv-radius-card);
+  transform-origin: top right;
+}
+.nv-menu:dir(rtl) { transform-origin: top left; }
+.nv-dropdown[open] > .nv-menu, .nv-context-anchor > .nv-menu {
+  animation: nv-menu-in var(--nv-settle) var(--nv-ease);
+}
+@supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+  .nv-dropdown::details-content { transition: content-visibility var(--nv-exit) allow-discrete; }
+  .nv-dropdown > .nv-menu {
+    opacity: 0;
+    transform: var(--nv-menu-offset);
+    transition: opacity var(--nv-exit) var(--nv-ease-in), transform var(--nv-exit) var(--nv-ease-in);
+  }
+  .nv-dropdown:not([open]) > .nv-menu { pointer-events: none; interactivity: inert; }
+  .nv-dropdown[open] > .nv-menu {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: opacity var(--nv-fast) var(--nv-ease), transform var(--nv-settle) var(--nv-ease-spring);
+  }
+  @starting-style {
+    .nv-dropdown[open] > .nv-menu { opacity: 0; transform: var(--nv-menu-offset); }
+  }
 }
 .nv-menu > * { display: flex; min-block-size: var(--nv-target); align-items: center; padding-inline: var(--nv-space-3); }
 .nv-dropdown summary::-webkit-details-marker { display: none; }
@@ -301,11 +413,26 @@ input:is([type=range], [type=checkbox], [type=radio]), progress { accent-color: 
 }
 .nv-skip:focus { transform: translateY(0); }
 
-@keyframes nv-open { from { opacity: 0; transform: translateY(.5rem) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes nv-content-in { from { opacity: .3; transform: translateY(.65rem); } }
+@keyframes nv-dialog-in { from { opacity: 0; transform: var(--nv-dialog-offset); } }
+@keyframes nv-scrim-in { from { background-color: transparent; } }
+@keyframes nv-menu-in { from { opacity: 0; transform: var(--nv-menu-offset); } }
 @keyframes nv-spin { to { transform: rotate(1turn); } }
 @keyframes nv-pulse { from { opacity: .5; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  *::backdrop {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+  *::details-content { transition-duration: .001ms !important; }
+  .nv-button:not(:disabled):active, .nv-chip:not(:disabled):active, .nv-dock a:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .nv-glass { background: var(--nv-surface-container) !important; backdrop-filter: none !important; }

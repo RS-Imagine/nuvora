@@ -1,0 +1,59 @@
+.reader-header { position: relative; z-index: 1; }
+.reader-nav a, .reader-entry h3 a, .reader-home-section > header a {
+  transition:
+    background-color var(--nv-fast) var(--nv-ease),
+    color var(--nv-fast) var(--nv-ease),
+    text-decoration-color var(--nv-fast) var(--nv-ease);
+}
+.reader-entry h3 a { text-decoration: underline transparent; text-decoration-thickness: .06em; }
+.reader-entry h3 a:is(:hover, :focus-visible) { color: var(--nv-primary); text-decoration-color: currentColor; }
+.reader-home-section > header a svg { transition: transform var(--nv-settle) var(--nv-ease-spring); }
+@media (hover: hover) {
+  .reader-home-section > header a:hover svg { transform: translate(.15rem, -.15rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  :root { --reader-page-shift: .85rem; }
+  :root:active-view-transition-type(reader-back) { --reader-page-shift: -.85rem; }
+  .reader-header { view-transition-name: reader-header; }
+  .reader > .nv-dock { view-transition-name: reader-dock; }
+
+  ::view-transition { background: var(--nv-surface); }
+  ::view-transition-group(root) { animation-duration: var(--nv-enter); }
+  ::view-transition-group(reader-header), ::view-transition-group(reader-dock) {
+    animation-duration: var(--nv-standard);
+    animation-timing-function: var(--nv-ease);
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: reader-page-out var(--nv-exit) var(--nv-ease-in) both; }
+  ::view-transition-new(root) { animation: reader-page-in var(--nv-enter) var(--nv-ease) both; }
+
+  [data-reader-entrance] .reader-intro > div,
+  [data-reader-entrance] .reader > main > .reader-page-heading,
+  [data-reader-entrance] .reader > main > .reader-article > .article-header {
+    animation: nv-content-in var(--nv-enter) var(--nv-ease);
+  }
+  [data-reader-entrance] .reader-intro-image img {
+    animation: reader-cover-in var(--nv-enter) var(--nv-ease);
+  }
+  [data-reader-entrance] .reader-home-grid {
+    animation: nv-content-in var(--nv-enter) var(--nv-ease) 40ms backwards;
+  }
+
+  html:has(.reader .article-contents) { scroll-behavior: smooth; }
+}
+
+.reader .reader-prose :is(h1, h2, h3, h4, h5, h6) { transition: color var(--nv-fast) var(--nv-ease); }
+.reader .reader-prose :is(h1, h2, h3, h4, h5, h6):target { color: var(--nv-primary); }
+
+@keyframes reader-cover-in {
+  from { opacity: .65; transform: scale(1.035); }
+}
+@keyframes reader-page-in {
+  from { opacity: 0; transform: translateY(var(--reader-page-shift)); }
+}
+@keyframes reader-page-out {
+  to { opacity: 0; transform: translateY(calc(var(--reader-page-shift) * -.5)); }
+}

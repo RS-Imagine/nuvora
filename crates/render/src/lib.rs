@@ -17,6 +17,7 @@ pub fn reader_stylesheet() -> &'static str {
     READER_CSS
 }
 const READER_CSS: &str = include_str!("../assets/reader.css");
+const READER_MOTION: &str = include_str!("../assets/reader-motion.css");
 
 pub fn theme(site: &Site) -> Theme {
     let style = match site.palette {
@@ -64,7 +65,7 @@ pub struct SitePlan<'a> {
 impl<'a> SitePlan<'a> {
     pub fn new(data: &'a Snapshot) -> Result<Self, Invalid> {
         let css = format!(
-            "{}\n{}\n{READER_CSS}",
+            "{}\n{}\n{READER_CSS}\n{READER_MOTION}",
             theme(&data.site).css(),
             nuvora_ui::STYLESHEET
         );

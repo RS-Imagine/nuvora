@@ -39,8 +39,7 @@ html[data-reading-size=large] .reader { --reader-scale: 1.16; }
 .reader-entry :is(time,p), .reader-meta { color: var(--nv-muted); }
 .reader-entry time, .reader-meta { font-size: var(--nv-text-sm); }
 .reader-entry h3 { font: 500 clamp(1.45rem, 3vw, 2.15rem)/1.13 var(--nv-font-reading); letter-spacing: -.035em; }
-.reader-entry h3 a { color: var(--nv-on-surface); text-decoration: none; }
-.reader-entry h3 a:hover { color: var(--nv-primary); text-decoration: underline; }
+.reader-entry h3 a { color: var(--nv-on-surface); }
 .reader-entry-tags, .reader-tags, .reader-pagination { display: flex; flex-wrap: wrap; gap: var(--nv-space-2); }
 .reader-entry-tags:empty { display: none; }
 .reader-tags { list-style: none; padding: 0; margin-block: var(--nv-space-5); }
